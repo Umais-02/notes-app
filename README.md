@@ -6,3 +6,6 @@ A Flask web app that stores notes in MySQL. Jenkins on AWS EC2 lints, builds, de
 - `Dockerfile` – application image
 - `selenium/` – Selenium tests and their Docker image
 - `Jenkinsfile` – declarative pipeline
+
+## Pipeline trigger
+Pushing to `main` triggers the Jenkins pipeline through a GitHub webhook.
