@@ -5,6 +5,8 @@ import unittest
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
 
 APP_URL = os.environ.get("APP_URL", "http://localhost:5000")
 
@@ -40,6 +42,9 @@ class NotesAppTests(unittest.TestCase):
         self.driver.find_element(By.ID, "title").send_keys(title)
         self.driver.find_element(By.ID, "body").send_keys("Added by automated test")
         self.driver.find_element(By.ID, "add-btn").click()
+        WebDriverWait(self.driver, 10).until(
+            lambda d: title in [e.text for e in d.find_elements(By.CLASS_NAME, "note-title")]
+        )
         titles = [e.text for e in self.driver.find_elements(By.CLASS_NAME, "note-title")]
         self.assertIn(title, titles)
 
@@ -49,10 +54,14 @@ class NotesAppTests(unittest.TestCase):
         self.driver.get(APP_URL)
         self.driver.find_element(By.ID, "title").send_keys(title)
         self.driver.find_element(By.ID, "add-btn").click()
-        before = len(self.driver.find_elements(By.CLASS_NAME, "note"))
-        self.driver.find_elements(By.CLASS_NAME, "delete-btn")[0].click()
-        after = len(self.driver.find_elements(By.CLASS_NAME, "note"))
-        self.assertEqual(after, before - 1)
+        WebDriverWait(self.driver, 10).until(
+            lambda d: title in [e.text for e in d.find_elements(By.CLASS_NAME, "note-title")]
+        )
+        delete_button = self.driver.find_elements(By.CLASS_NAME, "delete-btn")[0]
+        delete_button.click()
+        WebDriverWait(self.driver, 10).until(EC.staleness_of(delete_button))
+        titles = [e.text for e in self.driver.find_elements(By.CLASS_NAME, "note-title")]
+        self.assertNotIn(title, titles)
 
 
 if __name__ == "__main__":
