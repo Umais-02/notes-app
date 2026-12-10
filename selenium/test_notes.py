@@ -5,7 +5,7 @@ import unittest
 
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.support.ui import WebDriverWait
 
 APP_URL = os.environ.get("APP_URL", "http://localhost:5000")
@@ -42,7 +42,7 @@ class NotesAppTests(unittest.TestCase):
         self.driver.find_element(By.ID, "title").send_keys(title)
         self.driver.find_element(By.ID, "body").send_keys("Added by automated test")
         self.driver.find_element(By.ID, "add-btn").click()
-        WebDriverWait(self.driver, 10).until(
+        WebDriverWait(self.driver, 10, ignored_exceptions=(WebDriverException,)).until(
             lambda d: title in [e.text for e in d.find_elements(By.CLASS_NAME, "note-title")]
         )
         titles = [e.text for e in self.driver.find_elements(By.CLASS_NAME, "note-title")]
@@ -54,12 +54,13 @@ class NotesAppTests(unittest.TestCase):
         self.driver.get(APP_URL)
         self.driver.find_element(By.ID, "title").send_keys(title)
         self.driver.find_element(By.ID, "add-btn").click()
-        WebDriverWait(self.driver, 10).until(
+        WebDriverWait(self.driver, 10, ignored_exceptions=(WebDriverException,)).until(
             lambda d: title in [e.text for e in d.find_elements(By.CLASS_NAME, "note-title")]
         )
-        delete_button = self.driver.find_elements(By.CLASS_NAME, "delete-btn")[0]
-        delete_button.click()
-        WebDriverWait(self.driver, 10).until(EC.staleness_of(delete_button))
+        self.driver.find_elements(By.CLASS_NAME, "delete-btn")[0].click()
+        WebDriverWait(self.driver, 10, ignored_exceptions=(WebDriverException,)).until(
+            lambda d: title not in [e.text for e in d.find_elements(By.CLASS_NAME, "note-title")]
+        )
         titles = [e.text for e in self.driver.find_elements(By.CLASS_NAME, "note-title")]
         self.assertNotIn(title, titles)
 
