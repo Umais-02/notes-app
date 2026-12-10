@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Notes App</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; }
+    form.add input, form.add textarea { display: block; width: 100%; margin-bottom: 8px; padding: 6px; }
+    .note { border: 1px solid #ccc; border-radius: 6px; padding: 10px; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <h1 id="heading">Notes App</h1>
+  <form class="add" id="add-form" action="/add" method="post">
+    <input id="title" name="title" placeholder="Title" required>
+    <textarea id="body" name="body" placeholder="Write your note"></textarea>
+    <button id="add-btn" type="submit">Add Note</button>
+  </form>
+  <div id="notes">
+    {% for note in notes %}
+    <div class="note">
+      <h3 class="note-title">{{ note.title }}</h3>
+      <p class="note-body">{{ note.body }}</p>
+      <form action="/delete/{{ note.id }}" method="post">
+        <button class="delete-btn" type="submit">Delete</button>
+      </form>
+    </div>
+    {% else %}
+    <p id="empty">No notes yet.</p>
+    {% endfor %}
+  </div>
+</body>
+</html>
